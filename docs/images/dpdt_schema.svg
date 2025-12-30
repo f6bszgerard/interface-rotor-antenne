@@ -73,18 +73,18 @@
     <text x="12" y="66" class="small">D4 -> REL_DIR_A</text>
     <text x="12" y="84" class="small">D5 -> REL_DIR_B</text>
     <text x="12" y="102" class="small">A0 -> Potentiomètre (signal)</text>
-    <text x="12" y="124" class="small">5V, GND -> alimentation module relais & pot</text>
+    <text x="12" y="124" class="small">5V, GND -&gt; alimentation module relais &amp; pot</text>
   </g>
 
   <!-- Potentiometer -->
   <g transform="translate(40,380)">
     <rect class="comp" x="0" y="0" width="220" height="80" rx="6"/>
     <text x="12" y="26" class="txt">Potentiomètre 10 tours</text>
-    <text x="12" y="46" class="small">VCC (5V) — Signal -> A0 — GND</text>
+    <text x="12" y="46" class="small">VCC (5V) — Signal -&gt; A0 — GND</text>
   </g>
 
   <line x1="220" y1="420" x2="220" y2="260" class="dashed"/>
-  <text x="230" y="340" class="small">GND & 5V communs (Arduino ↔ module relais ↔ pot)</text>
+  <text x="230" y="340" class="small">GND &amp; 5V communs (Arduino ↔ module relais ↔ pot)</text>
 
   <!-- interlock sequence note -->
   <rect x="40" y="490" width="820" height="180" rx="8" class="warn"/>
