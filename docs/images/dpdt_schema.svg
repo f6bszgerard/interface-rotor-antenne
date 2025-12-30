@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="720" viewBox="0 0 900 720">
+  <style>
+    .box { fill:#f8f9fa; stroke:#333; stroke-width:1.2 }
+    .comp { fill:#fff3cd; stroke:#856404; stroke-width:1.2 }
+    .rel { fill:#e2f0ff; stroke:#0b5ed7; stroke-width:1.2 }
+    .txt { font-family: Arial, Helvetica, sans-serif; font-size:13px; fill:#111 }
+    .small { font-size:11px; fill:#111 }
+    .warn { fill:#fff5f5; stroke:#c7254e; stroke-width:1.2 }
+    .line { stroke:#111; stroke-width:2; fill:none }
+    .dashed { stroke:#111; stroke-width:1.2; stroke-dasharray:6 4; fill:none }
+  </style>
+
+  <!-- Title -->
+  <text x="20" y="28" class="txt" font-size="16" font-weight="bold">Schéma conceptuel DPDT pour inversion sens + relais alimentation (moteur 230V AC)</text>
+
+  <!-- Mains -->
+  <g transform="translate(40,60)">
+    <rect class="box" x="0" y="0" width="160" height="80" rx="6" />
+    <text x="10" y="24" class="txt">Alimentation secteur</text>
+    <text x="10" y="46" class="small">Phase (L) --- 230V --- Neutre (N)</text>
+    <line x1="10" y1="64" x2="150" y2="64" class="dashed"/>
+    <text x="10" y="78" class="small">Disjoncteur / Fusible recommandé</text>
+  </g>
+
+  <!-- REL_PWR -->
+  <g transform="translate(260,60)">
+    <rect class="rel" x="0" y="0" width="160" height="70" rx="6" />
+    <text x="12" y="22" class="txt">REL_PWR</text>
+    <text x="12" y="40" class="small">Contact NO en série avec L (phase)</text>
+  </g>
+
+  <!-- connection mains -> REL_PWR -->
+  <line x1="200" y1="100" x2="260" y2="100" class="line"/>
+
+  <!-- From REL_PWR to motor run -->
+  <line x1="420" y1="100" x2="580" y2="100" class="line"/>
+  <text x="520" y="88" class="small">Phase vers moteur (via REL_PWR)</text>
+
+  <!-- Motor block -->
+  <g transform="translate(560,130)">
+    <rect class="comp" x="0" y="0" width="220" height="140" rx="8"/>
+    <text x="12" y="22" class="txt">Moteur 230V AC (réversible)</text>
+    <text x="12" y="44" class="small">Bornier exemple :</text>
+    <text x="12" y="62" class="small">R (Run) — S1 / S2 (Start via condensateur)</text>
+    <line x1="16" y1="78" x2="202" y2="78" stroke="#666" stroke-width="1"/>
+    <text x="12" y="96" class="small">Condensateur entre S1 et S2 (ou comme indiqué sur plaque)</text>
+  </g>
+
+  <!-- REL_DIR relays -->
+  <g transform="translate(240,200)">
+    <rect class="rel" x="0" y="0" width="180" height="80" rx="6" />
+    <text x="12" y="24" class="txt">REL_DIR_A (SPDT)</text>
+    <text x="12" y="44" class="small">Commutation 1 du DPDT</text>
+  </g>
+
+  <g transform="translate(240,300)">
+    <rect class="rel" x="0" y="0" width="180" height="80" rx="6" />
+    <text x="12" y="24" class="txt">REL_DIR_B (SPDT)</text>
+    <text x="12" y="44" class="small">Commutation 2 du DPDT</text>
+  </g>
+
+  <!-- connections from REL_DIRs to motor S1/S2 -->
+  <line x1="420" y1="240" x2="560" y2="160" class="line"/>
+  <text x="420" y="230" class="small">REL_DIR_A contacts → connecte Start winding (S1)</text>
+  <line x1="420" y1="340" x2="560" y2="220" class="line"/>
+  <text x="420" y="330" class="small">REL_DIR_B contacts → connecte Start winding (S2)</text>
+
+  <!-- Arduino block -->
+  <g transform="translate(40,200)">
+    <rect class="box" x="0" y="0" width="180" height="160" rx="6" />
+    <text x="12" y="24" class="txt">Arduino (Uno/Nano)</text>
+    <text x="12" y="48" class="small">D3 -> REL_PWR (input module)</text>
+    <text x="12" y="66" class="small">D4 -> REL_DIR_A</text>
+    <text x="12" y="84" class="small">D5 -> REL_DIR_B</text>
+    <text x="12" y="102" class="small">A0 -> Potentiomètre (signal)</text>
+    <text x="12" y="124" class="small">5V, GND -> alimentation module relais & pot</text>
+  </g>
+
+  <!-- Potentiometer -->
+  <g transform="translate(40,380)">
+    <rect class="comp" x="0" y="0" width="220" height="80" rx="6"/>
+    <text x="12" y="26" class="txt">Potentiomètre 10 tours</text>
+    <text x="12" y="46" class="small">VCC (5V) — Signal -> A0 — GND</text>
+  </g>
+
+  <line x1="220" y1="420" x2="220" y2="260" class="dashed"/>
+  <text x="230" y="340" class="small">GND & 5V communs (Arduino ↔ module relais ↔ pot)</text>
+
+  <!-- interlock sequence note -->
+  <rect x="40" y="490" width="820" height="180" rx="8" class="warn"/>
+  <text x="60" y="520" class="txt" font-weight="bold">Séquence d'interlock obligatoire (implémentée dans le sketch)</text>
+  <text x="60" y="545" class="small">1) REL_PWR = OFF (couper alimentation)</text>
+  <text x="60" y="565" class="small">2) attendre DIR_SWITCH_DELAY_MS (ex. 600 ms)</text>
+  <text x="60" y="585" class="small">3) commuter REL_DIR_A / REL_DIR_B pour la direction souhaitée</text>
+  <text x="60" y="605" class="small">4) attendre ≈200 ms, puis REL_PWR = ON</text>
+  <text x="60" y="625" class="small">Ne jamais commuter REL_DIRs sous tension moteur.</text>
+
+  <!-- footer safety -->
+  <text x="40" y="690" class="small">Attention : schéma conceptuel. Adapter au bornier moteur et suivre la plaque signalétique du moteur. Vérifier courant d'appel et isolations. Si doute, envoyez une photo du bornier.</text>
+</svg>
